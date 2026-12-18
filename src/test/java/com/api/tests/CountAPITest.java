@@ -1,46 +1,50 @@
 package com.api.tests;
 
-import static org.hamcrest.Matchers.*;
+import static com.api.constants.Role.FD;
+import static com.api.utils.SpecUtil.requestSpec;
+import static com.api.utils.SpecUtil.responseSpec;
+import static com.api.utils.SpecUtil.responseSpec_TEXT;
+import static com.api.utils.SpecUtil.reuqestSpecWithAuth;
+import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.blankOrNullString;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+
 import org.testng.annotations.Test;
-
-import com.api.utils.SpecUtil;
-
-import static com.api.constants.Role.*;
-import static com.api.utils.AuthTokenProvider.*;
-import static com.api.utils.ConfigManager.*;
-
-import io.restassured.module.jsv.JsonSchemaValidator;
-
-import static io.restassured.RestAssured.*;
 
 public class CountAPITest {
 	
-	@Test
+	@Test(description = "Verify if count API is giving correct response", groups = {"api","smoke","regression"})
 	public void verifyCountAPIResponse()
 	{
 		given()
-			.spec(SpecUtil.reuqestSpecWithAuth(FD))
+			.spec(reuqestSpecWithAuth(FD))
 			.when()
 			.get("dashboard/count")
 			.then()
-			.spec(SpecUtil.responseSpec())
+			.spec(responseSpec())
 			.body("message", equalTo("Success"))
 			.body("data",notNullValue())
 			.body("data.size()",equalTo(3))
 			.body("data.count",everyItem(greaterThanOrEqualTo(0)))
 			.body("data.label", everyItem(not(blankOrNullString())))
 			.body("data.key",containsInAnyOrder("pending_for_delivery","created_today","pending_fst_assignment"))
-			.body(JsonSchemaValidator.matchesJsonSchemaInClasspath("response-schema/CountAPIResponseSchema-FD.json"));			
+			.body(matchesJsonSchemaInClasspath("response-schema/CountAPIResponseSchema-FD.json"));			
 	}
 	
-	@Test
+	@Test(description = "Verify if count API is giving correct status code for invalid token", groups = {"api","negative","smoke","regression"})
 	public void countAPITest_MissingAuthToken() 
 	{
 		given()
-		.spec(SpecUtil.requestSpec())
+		.spec(requestSpec())
 		.when()
 		.get("dashboard/count")
 		.then()
-		.spec(SpecUtil.responseSpec_TEXT(401));
+		.spec(responseSpec_TEXT(401));
 	}
 }

@@ -1,25 +1,25 @@
 package com.api.tests;
 
 import org.testng.annotations.Test;
-import com.api.utils.SpecUtil;
+import static com.api.utils.SpecUtil.*;
 import static com.api.constants.Role.*;
 import static io.restassured.RestAssured.*;
 import java.io.IOException;
-import io.restassured.module.jsv.JsonSchemaValidator;
+import static io.restassured.module.jsv.JsonSchemaValidator.*;
 
 public class UserDetailsAPITest {
 
-		@Test
+		@Test(description = "Verify if user details API response is shown correctly", groups = {"api","smoke","regression"})
 		public void userDetailsAPITest() throws IOException
 		{
 			
 			given()
-				.spec(SpecUtil.reuqestSpecWithAuth(FD))
+				.spec(reuqestSpecWithAuth(FD))
 			.when()
 				.get("userdetails")
 			.then()
-				.spec(SpecUtil.responseSpec())
+				.spec(responseSpec())
 				.and()
-				.body(JsonSchemaValidator.matchesJsonSchemaInClasspath("response-schema/UserDetailsResponseSchema.json"));				
+				.body(matchesJsonSchemaInClasspath("response-schema/UserDetailsResponseSchema.json"));				
 		}
 }
